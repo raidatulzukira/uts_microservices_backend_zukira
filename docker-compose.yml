@@ -1,0 +1,49 @@
+services:
+  app:
+    build: .
+    container_name: php_app_uts
+    ports:
+      - "8000:80" # PORT SESUAI SOAL
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - app-network
+
+  # Layanan untuk database MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_uts
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: uts_microservices_zukira # NAMA DB SESUAI SOAL (ganti nama Anda)
+      MYSQL_ROOT_PASSWORD: root123             # Password root sesuai permintaan Anda
+    ports:
+      - "3306:3306" # PORT SESUAI SOAL
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - app-network
+
+  # Layanan untuk phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_uts
+    restart: unless-stopped
+    ports:
+      - "8080:80" # PORT SESUAI SOAL
+    environment:
+      PMA_HOST: mysql # Menghubungkan ke service database 'mysql'
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+# Jaringan internal agar semua service bisa berkomunikasi
+networks:
+  app-network:
+    driver: bridge
+
+# Volume untuk menyimpan data database secara permanen
+volumes:
+  db-data:
+    driver: local
